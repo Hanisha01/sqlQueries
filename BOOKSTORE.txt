@@ -1,0 +1,406 @@
+CREATE DATABASE IF NOT EXISTS bookstore_db;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> -- books and authors
+mysql> USE bookstore_db;
+Database changed
+mysql> -- 1. Authors
+mysql> CREATE TABLE Authors (
+    ->     author_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     author_name VARCHAR(100) NOT NULL,
+    ->     bio TEXT
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> -- 2. Genres
+mysql> CREATE TABLE Genres (
+    ->     genre_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     genre_name VARCHAR(50) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> -- 3. Customers
+mysql> CREATE TABLE Customers (
+    ->     customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     name VARCHAR(100),
+    ->     email VARCHAR(100) UNIQUE,
+    ->     city VARCHAR(50),
+    ->     join_date DATE
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> -- 4. Books
+mysql> CREATE TABLE Books (
+    ->     book_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     title VARCHAR(150),
+    ->     price DECIMAL(10,2),
+    ->     stock_quantity INT,
+    ->     author_id INT,
+    ->     genre_id INT,
+    ->     
+    ->     FOREIGN KEY (author_id) REFERENCES Authors(author_id),
+    ->     FOREIGN KEY (genre_id) REFERENCES Genres(genre_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> 
+mysql> -- 5. Orders
+mysql> CREATE TABLE Orders (
+    ->     order_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     order_date DATE,
+    ->     customer_id INT,
+    ->     
+    ->     FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> -- 6. Order_Details
+mysql> CREATE TABLE Order_Details (
+    ->     detail_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     order_id INT,
+    ->     book_id INT,
+    ->     quantity_ordered INT,
+    ->     price_at_time_of_order DECIMAL(10,2),
+    ->     
+    ->     FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    ->     FOREIGN KEY (book_id) REFERENCES Books(book_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> -- Insert Authors
+mysql> INSERT INTO Authors (author_name, bio) VALUES
+    -> ('Chetan Bhagat', 'Indian author known for 5 Point Someone.'),
+    -> ('Arundhati Roy', 'Winner of the Man Booker Prize.'),
+    -> ('R.K. Narayan', 'Creator of Malgudi Days.'),
+    -> ('Amish Tripathi', 'Known for the Shiva Trilogy.');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> -- Insert Genres
+mysql> INSERT INTO Genres (genre_name) VALUES
+    -> ('Fiction'),
+    -> ('Mythology'),
+    -> ('History'),
+    -> ('Romance');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> -- Insert Books
+mysql> INSERT INTO Books
+    -> (title, price, stock_quantity, author_id, genre_id)
+    -> VALUES
+    -> ('Five Point Someone', 250.00, 50, 1, 1),
+    -> ('2 States', 300.00, 40, 1, 4),
+    -> ('The God of Small Things', 450.00, 20, 2, 1),
+    -> ('Malgudi Days', 200.00, 100, 3, 1),
+    -> ('The Immortals of Meluha', 399.00, 60, 4, 2);
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- Insert Customers
+mysql> INSERT INTO Customers
+    -> (name, email, city, join_date)
+    -> VALUES
+    -> ('Aarav Sharma', 'aarav@gmail.com', 'Mumbai', '2023-01-10'),
+    -> ('Diya Patel', 'diya.p@yahoo.com', 'Ahmedabad', '2023-02-15'),
+    -> ('Vihaan Reddy', 'vihaan.r@outlook.com', 'Hyderabad', '2023-03-20'),
+    -> ('Ananya Gupta', 'ananya.g@gmail.com', 'Delhi', '2023-04-05');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> -- Insert Orders
+mysql> INSERT INTO Orders
+    -> (order_date, customer_id)
+    -> VALUES
+    -> ('2023-05-01', 1),
+    -> ('2023-05-03', 2),
+    -> ('2023-05-05', 1),
+    -> ('2023-06-01', 3);
+Query OK, 4 rows affected (0.04 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> -- Insert Order_Details
+mysql> INSERT INTO Order_Details
+    -> (order_id, book_id, quantity_ordered, price_at_time_of_order)
+    -> VALUES
+    -> (1, 1, 1, 250.00),
+    -> (1, 4, 2, 200.00),
+    -> (2, 5, 1, 399.00),
+    -> (3, 2, 1, 300.00),
+    -> (4, 3, 1, 450.00);
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- Verify Data
+mysql> SELECT * FROM Authors;
++-----------+----------------+------------------------------------------+
+| author_id | author_name    | bio                                      |
++-----------+----------------+------------------------------------------+
+|         1 | Chetan Bhagat  | Indian author known for 5 Point Someone. |
+|         2 | Arundhati Roy  | Winner of the Man Booker Prize.          |
+|         3 | R.K. Narayan   | Creator of Malgudi Days.                 |
+|         4 | Amish Tripathi | Known for the Shiva Trilogy.             |
++-----------+----------------+------------------------------------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Genres;
++----------+------------+
+| genre_id | genre_name |
++----------+------------+
+|        1 | Fiction    |
+|        2 | Mythology  |
+|        3 | History    |
+|        4 | Romance    |
++----------+------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Customers;
++-------------+--------------+----------------------+-----------+------------+
+| customer_id | name         | email                | city      | join_date  |
++-------------+--------------+----------------------+-----------+------------+
+|           1 | Aarav Sharma | aarav@gmail.com      | Mumbai    | 2023-01-10 |
+|           2 | Diya Patel   | diya.p@yahoo.com     | Ahmedabad | 2023-02-15 |
+|           3 | Vihaan Reddy | vihaan.r@outlook.com | Hyderabad | 2023-03-20 |
+|           4 | Ananya Gupta | ananya.g@gmail.com   | Delhi     | 2023-04-05 |
++-------------+--------------+----------------------+-----------+------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Books;
++---------+-------------------------+--------+----------------+-----------+----------+
+| book_id | title                   | price  | stock_quantity | author_id | genre_id |
++---------+-------------------------+--------+----------------+-----------+----------+
+|       1 | Five Point Someone      | 250.00 |             50 |         1 |        1 |
+|       2 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       3 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       4 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|       5 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
++---------+-------------------------+--------+----------------+-----------+----------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Orders;
++----------+------------+-------------+
+| order_id | order_date | customer_id |
++----------+------------+-------------+
+|        1 | 2023-05-01 |           1 |
+|        2 | 2023-05-03 |           2 |
+|        3 | 2023-05-05 |           1 |
+|        4 | 2023-06-01 |           3 |
++----------+------------+-------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Order_Details;
++-----------+----------+---------+------------------+------------------------+
+| detail_id | order_id | book_id | quantity_ordered | price_at_time_of_order |
++-----------+----------+---------+------------------+------------------------+
+|         1 |        1 |       1 |                1 |                 250.00 |
+|         2 |        1 |       4 |                2 |                 200.00 |
+|         3 |        2 |       5 |                1 |                 399.00 |
+|         4 |        3 |       2 |                1 |                 300.00 |
+|         5 |        4 |       3 |                1 |                 450.00 |
++-----------+----------+---------+------------------+------------------------+
+5 rows in set (0.00 sec)
+
+mysql> -- level 1
+mysql> -- 1. Find all books priced above 230
+mysql> SELECT  book_id,title,price
+    -> FROM Books
+    -> WHERE price > 230;
++---------+-------------------------+--------+
+| book_id | title                   | price  |
++---------+-------------------------+--------+
+|       1 | Five Point Someone      | 250.00 |
+|       2 | 2 States                | 300.00 |
+|       3 | The God of Small Things | 450.00 |
+|       5 | The Immortals of Meluha | 399.00 |
++---------+-------------------------+--------+
+4 rows in set (0.00 sec)
+
+mysql> -- 2.Find customers who belong to either Mumbai or Delhi.
+mysql> SELECT  customer_id, name, city
+    -> FROM Customers
+    -> WHERE city IN ('Mumbai', 'Delhi');
++-------------+--------------+--------+
+| customer_id | name         | city   |
++-------------+--------------+--------+
+|           1 | Aarav Sharma | Mumbai |
+|           4 | Ananya Gupta | Delhi  |
++-------------+--------------+--------+
+2 rows in set (0.01 sec)
+
+mysql> --3.Find books whose stock quantity is between 50 and 100.
+mysql> SELECT title,
+    ->  stock_quantity
+    -> FROM Books
+    -> WHERE stock_quantity BETWEEN 50 AND 100;
++-------------------------+----------------+
+| title                   | stock_quantity |
++-------------------------+----------------+
+| Five Point Someone      |             50 |
+| Malgudi Days            |            100 |
+| The Immortals of Meluha |             60 |
++-------------------------+----------------+
+3 rows in set (0.01 sec)
+
+mysql> -- 4.Find authors whose names start with the letter 'H'.
+mysql> SELECT  author_id,
+    -> author_name
+    -> FROM Authors
+    -> WHERE author_name LIKE 'H%';
+Empty set (0.01 sec)
+
+mysql> -- intermediate level
+mysql> -- 1.Calculate total revenue generated by each book.
+mysql> SELECT 
+    ->     b.title,
+    ->     SUM(od.quantity_ordered * od.price_at_time_of_order) AS total_revenue
+    -> FROM Books b
+    -> JOIN Order_Details od
+    ->     ON b.book_id = od.book_id
+    -> GROUP BY b.title
+    -> ORDER BY total_revenue DESC;
++-------------------------+---------------+
+| title                   | total_revenue |
++-------------------------+---------------+
+| The God of Small Things |        450.00 |
+| Malgudi Days            |        400.00 |
+| The Immortals of Meluha |        399.00 |
+| 2 States                |        300.00 |
+| Five Point Someone      |        250.00 |
++-------------------------+---------------+
+5 rows in set (0.01 sec)
+
+mysql> -- 2.Find the number of books available in each genre.
+mysql> SELECT 
+    ->     g.genre_name,
+    ->     COUNT(b.book_id) AS total_books
+    -> FROM Genres g
+    -> JOIN Books b
+    ->     ON g.genre_id = b.genre_id
+    -> GROUP BY g.genre_name;
++------------+-------------+
+| genre_name | total_books |
++------------+-------------+
+| Fiction    |           3 |
+| Mythology  |           1 |
+| Romance    |           1 |
++------------+-------------+
+3 rows in set (0.00 sec)
+
+mysql> -- 3.Find customers whose total spending is greater than ?1000.
+mysql> SELECT c.customer_id, c.name, SUM(od.quantity_ordered * od.price_at_time_of_order) AS total_spent FROM Customers c JOIN Orders o ON c.customer_id = o.customer_id JOIN Order_Details od ON o.order_id = od.order_id GROUP BY c.customer_id, c.name HAVING total_spent > 1000;
+Empty set (0.01 sec)
+
+mysql> -- 3.Find customers whose total spending is greater than ?500.
+mysql> SELECT 
+    ->     c.customer_id,
+    ->     c.name,
+    ->     SUM(od.quantity_ordered * od.price_at_time_of_order) AS total_spent
+    -> FROM Customers c
+    -> JOIN Orders o
+    ->     ON c.customer_id = o.customer_id
+    -> JOIN Order_Details od
+    ->     ON o.order_id = od.order_id
+    -> GROUP BY c.customer_id, c.name
+    -> HAVING total_spent > 500;
++-------------+--------------+-------------+
+| customer_id | name         | total_spent |
++-------------+--------------+-------------+
+|           1 | Aarav Sharma |      950.00 |
++-------------+--------------+-------------+
+1 row in set (0.00 sec)
+
+mysql> -- 4.Find the average price of books in each genre.
+mysql> SELECT 
+    ->     g.genre_name,
+    ->     AVG(b.price) AS average_price
+    -> FROM Genres g
+    -> JOIN Books b
+    ->     ON g.genre_id = b.genre_id
+    -> GROUP BY g.genre_name;
++------------+---------------+
+| genre_name | average_price |
++------------+---------------+
+| Fiction    |    300.000000 |
+| Mythology  |    399.000000 |
+| Romance    |    300.000000 |
++------------+---------------+
+3 rows in set (0.01 sec)
+
+mysql> -- HARD LEVEL 
+mysql> -- 1.Find customers who purchased the most expensive book available in the store.
+mysql> SELECT DISTINCT
+    ->     c.customer_id,
+    ->     c.name
+    -> FROM Customers c
+    -> JOIN Orders o
+    ->     ON c.customer_id = o.customer_id
+    -> JOIN Order_Details od
+    ->     ON o.order_id = od.order_id
+    -> JOIN Books b
+    ->     ON od.book_id = b.book_id
+    -> WHERE b.price = (
+    ->     SELECT MAX(price)
+    ->     FROM Books
+    -> );
++-------------+--------------+
+| customer_id | name         |
++-------------+--------------+
+|           3 | Vihaan Reddy |
++-------------+--------------+
+1 row in set (0.00 sec)
+
+mysql> -- 2.Find books that were never ordered by any customer.
+mysql> SELECT   b.book_id, b.title 
+    -> FROM Books b
+    -> LEFT JOIN Order_Details od
+    ->     ON b.book_id = od.book_id
+    -> WHERE od.book_id IS NULL;
+Empty set (0.00 sec)
+
+mysql> -- 3.Find customers whose ordered quantity is greater than the average ordered quantity of all customers.
+mysql> SELECT 
+    ->   c.customer_id, c.name, 
+    -> SUM(od.quantity_ordered) AS total_quantity 
+    -> FROM Customers c
+    -> JOIN Orders o
+    -> ON c.customer_id = o.customer_id 
+    -> JOIN Order_Details od
+    ->  ON o.order_id = od.order_id 
+    -> GROUP BY c.customer_id, c.name
+    -> HAVING total_quantity > (
+    ->  SELECT AVG(quantity_ordered) 
+    -> FROM Order_Details 
+    -> );
++-------------+--------------+----------------+
+| customer_id | name         | total_quantity |
++-------------+--------------+----------------+
+|           1 | Aarav Sharma |              4 |
++-------------+--------------+----------------+
+1 row in set (0.00 sec)
+
+mysql> -- 4.Find the genre that generated the highest sales revenue.
+mysql> SELECT   g.genre_name, 
+    -> SUM(od.quantity_ordered * od.price_at_time_of_order) AS total_sales 
+    -> FROM Genres g
+    -> JOIN Books b
+    ->  ON g.genre_id = b.genre_id 
+    -> JOIN Order_Details od
+    ->  ON b.book_id = od.book_id 
+    -> GROUP BY g.genre_name
+    -> HAVING total_sales = (
+    ->     SELECT MAX(total_genre_sales)
+    ->     FROM (
+    ->     SELECT  
+    ->       SUM(od.quantity_ordered * od.price_at_time_of_order) AS total_genre_sales 
+    ->         FROM Books b
+    ->         JOIN Order_Details od
+    ->       ON b.book_id = od.book_id 
+    ->         GROUP BY b.genre_id
+    ->     ) AS sales_data
+    -> );
++------------+-------------+
+| genre_name | total_sales |
++------------+-------------+
+| Fiction    |     1100.00 |
++------------+-------------+
+1 row in set (0.01 sec)

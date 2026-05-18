@@ -1,0 +1,321 @@
+mysql> -- HEALTH INSURANCE MANAGEMENT SYSTEM
+mysql> CREATE DATABASE HEALTH_INSURANCE_MANAGEMENT_SYSTEM;
+Query OK, 1 row affected (0.09 sec)
+
+mysql> USE HEALTH_INSURANCE_MANAGEMENT_SYSTEM;
+Database changed
+mysql> -- 1.POLICY_HOLDER 
+mysql> CREATE TABLE Policy_Holder (
+    ->     holder_id INT PRIMARY KEY,
+    ->     holder_name VARCHAR(50),
+    ->     age INT,
+    ->     gender VARCHAR(10),
+    ->     phone VARCHAR(15),
+    ->     city VARCHAR(30)
+    -> );
+Query OK, 0 rows affected (0.10 sec)
+
+mysql> -- 2.INSURANCE_POLICY
+mysql> CREATE TABLE Insurance_Policy (
+    ->     policy_id INT PRIMARY KEY,
+    ->     policy_name VARCHAR(50),
+    ->     premium_amount DECIMAL(10,2),
+    ->     coverage_amount DECIMAL(10,2),
+    ->     policy_type VARCHAR(30),
+    ->     holder_id INT,
+    ->     FOREIGN KEY (holder_id)
+    ->     REFERENCES Policy_Holder(holder_id)
+    -> );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql> -- 3.CLAIM_DETAILS
+mysql> CREATE TABLE Claim_Details (
+    ->     claim_id INT PRIMARY KEY,
+    ->     claim_date DATE,
+    ->     claim_amount DECIMAL(10,2),
+    ->     claim_status VARCHAR(20),
+    ->     policy_id INT,
+    ->     FOREIGN KEY (policy_id)
+    ->     REFERENCES Insurance_Policy(policy_id)
+    -> );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql> -- PAYMENT TABLE
+mysql> CREATE TABLE Payment (
+    ->     payment_id INT PRIMARY KEY,
+    ->     payment_date DATE,
+    ->     payment_mode VARCHAR(20),
+    ->     amount_paid DECIMAL(10,2),
+    ->     claim_id INT,
+    ->     FOREIGN KEY (claim_id)
+    ->     REFERENCES Claim_Details(claim_id)
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> -- INSERTING VALUES TO POLICY HOLDER AS RECORDS 
+mysql> INSERT INTO Policy_Holder VALUES
+    -> (101,'Karna',35,'Male','9876543210','Hyderabad'),
+    -> (102,'Arundathi',29,'Female','9123456780','Chennai'),
+    -> (103,'Arjun',41,'Male','9988776655','Bangalore'),
+    -> (104,'Yashoda',32,'Female','9011223344','Mumbai'),
+    -> (105,'Samba ',45,'Male','9871234567','Vizag');
+Query OK, 5 rows affected (0.07 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- inserting values Insurance_Policy
+mysql> INSERT INTO Insurance_Policy VALUES
+    -> (201,'Health Secure',5000,300000,'Family',101),
+    -> (202,'MediCare Plus',4500,250000,'Individual',102),
+    -> (203,'Life Health',6000,500000,'Family',103),
+    -> (204,'Senior Care',7000,600000,'Senior Citizen',104),
+    -> (205,'Health Protect',5500,350000,'Individual',105);
+Query OK, 5 rows affected (0.02 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- Inserting values into claim_details
+mysql> INSERT INTO Claim_Details VALUES
+    -> (301,'2026-01-15',50000,'Approved',201),
+    -> (302,'2026-02-10',25000,'Pending',202),
+    -> (303,'2026-02-20',75000,'Approved',203),
+    -> (304,'2026-03-01',40000,'Rejected',204),
+    -> (305,'2026-03-15',30000,'Approved',205);
+Query OK, 5 rows affected (0.02 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> -- Inserting values into Payments
+mysql> INSERT INTO Payment VALUES
+    -> (401,'2026-01-18','UPI',50000,301),
+    -> (402,'2026-02-15','Card',25000,302),
+    -> (403,'2026-02-25','Cash',75000,303),
+    -> (404,'2026-03-05','Net Banking',40000,304),
+    -> (405,'2026-03-20','UPI',30000,305);
+Query OK, 5 rows affected (0.04 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> select*from policy_holder;
++-----------+-------------+------+--------+------------+-----------+
+| holder_id | holder_name | age  | gender | phone      | city      |
++-----------+-------------+------+--------+------------+-----------+
+|       101 | Karna       |   35 | Male   | 9876543210 | Hyderabad |
+|       102 | Arundathi   |   29 | Female | 9123456780 | Chennai   |
+|       103 | Arjun       |   41 | Male   | 9988776655 | Bangalore |
+|       104 | Yashoda     |   32 | Female | 9011223344 | Mumbai    |
+|       105 | Samba       |   45 | Male   | 9871234567 | Vizag     |
++-----------+-------------+------+--------+------------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> select*from insurance_policy;
++-----------+----------------+----------------+-----------------+----------------+-----------+
+| policy_id | policy_name    | premium_amount | coverage_amount | policy_type    | holder_id |
++-----------+----------------+----------------+-----------------+----------------+-----------+
+|       201 | Health Secure  |        5000.00 |       300000.00 | Family         |       101 |
+|       202 | MediCare Plus  |        4500.00 |       250000.00 | Individual     |       102 |
+|       203 | Life Health    |        6000.00 |       500000.00 | Family         |       103 |
+|       204 | Senior Care    |        7000.00 |       600000.00 | Senior Citizen |       104 |
+|       205 | Health Protect |        5500.00 |       350000.00 | Individual     |       105 |
++-----------+----------------+----------------+-----------------+----------------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> select*from claim_details
+    -> ;
++----------+------------+--------------+--------------+-----------+
+| claim_id | claim_date | claim_amount | claim_status | policy_id |
++----------+------------+--------------+--------------+-----------+
+|      301 | 2026-01-15 |     50000.00 | Approved     |       201 |
+|      302 | 2026-02-10 |     25000.00 | Pending      |       202 |
+|      303 | 2026-02-20 |     75000.00 | Approved     |       203 |
+|      304 | 2026-03-01 |     40000.00 | Rejected     |       204 |
+|      305 | 2026-03-15 |     30000.00 | Approved     |       205 |
++----------+------------+--------------+--------------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> select*from payment;
++------------+--------------+--------------+-------------+----------+
+| payment_id | payment_date | payment_mode | amount_paid | claim_id |
++------------+--------------+--------------+-------------+----------+
+|        401 | 2026-01-18   | UPI          |    50000.00 |      301 |
+|        402 | 2026-02-15   | Card         |    25000.00 |      302 |
+|        403 | 2026-02-25   | Cash         |    75000.00 |      303 |
+|        404 | 2026-03-05   | Net Banking  |    40000.00 |      304 |
+|        405 | 2026-03-20   | UPI          |    30000.00 |      305 |
++------------+--------------+--------------+-------------+----------+
+5 rows in set (0.04 sec)
+
+mysql> -- LEVEL-1
+mysql> -- Q1.Display all policy holders from Hyderabad.
+mysql> SELECT * FROM Policy_Holder
+    -> WHERE city = 'Hyderabad';
++-----------+-------------+------+--------+------------+-----------+
+| holder_id | holder_name | age  | gender | phone      | city      |
++-----------+-------------+------+--------+------------+-----------+
+|       101 | Karna       |   35 | Male   | 9876543210 | Hyderabad |
++-----------+-------------+------+--------+------------+-----------+
+1 row in set (0.04 sec)
+
+mysql> -- Q2.Display policies where premium amount is greater than 5000.
+mysql> SELECT * FROM Insurance_Policy
+    -> WHERE premium_amount > 5000;
++-----------+----------------+----------------+-----------------+----------------+-----------+
+| policy_id | policy_name    | premium_amount | coverage_amount | policy_type    | holder_id |
++-----------+----------------+----------------+-----------------+----------------+-----------+
+|       203 | Life Health    |        6000.00 |       500000.00 | Family         |       103 |
+|       204 | Senior Care    |        7000.00 |       600000.00 | Senior Citizen |       104 |
+|       205 | Health Protect |        5500.00 |       350000.00 | Individual     |       105 |
++-----------+----------------+----------------+-----------------+----------------+-----------+
+3 rows in set (0.00 sec)
+
+mysql> -- Q3.Display approved claims only.
+mysql> SELECT * FROM Claim_Details
+    -> WHERE claim_status = 'Approved';
++----------+------------+--------------+--------------+-----------+
+| claim_id | claim_date | claim_amount | claim_status | policy_id |
++----------+------------+--------------+--------------+-----------+
+|      301 | 2026-01-15 |     50000.00 | Approved     |       201 |
+|      303 | 2026-02-20 |     75000.00 | Approved     |       203 |
+|      305 | 2026-03-15 |     30000.00 | Approved     |       205 |
++----------+------------+--------------+--------------+-----------+
+3 rows in set (0.03 sec)
+
+mysql> --Q4.Display payments made using UPI.
+SELECT * FROM Payment
+WHERE payment_mode =' at line 1
+mysql> SELECT * FROM Payment
+    -> WHERE payment_mode = 'UPI';
++------------+--------------+--------------+-------------+----------+
+| payment_id | payment_date | payment_mode | amount_paid | claim_id |
++------------+--------------+--------------+-------------+----------+
+|        401 | 2026-01-18   | UPI          |    50000.00 |      301 |
+|        405 | 2026-03-20   | UPI          |    30000.00 |      305 |
++------------+--------------+--------------+-------------+----------+
+2 rows in set (0.03 sec)
+
+mysql> -- Intermediate Level
+mysql> -- Q1.Find the maximum coverage amount.
+mysql> SELECT MAX(coverage_amount) AS Maximum_Coverage
+    -> FROM Insurance_Policy;
++------------------+
+| Maximum_Coverage |
++------------------+
+|        600000.00 |
++------------------+
+1 row in set (0.04 sec)
+
+mysql> -- Q2.Find the average premium amount.
+mysql> SELECT AVG(premium_amount) AS Average_Premium
+    -> FROM Insurance_Policy;
++-----------------+
+| Average_Premium |
++-----------------+
+|     5600.000000 |
++-----------------+
+1 row in set (0.00 sec)
+
+mysql> -- Q3.Count total number of approved claims.
+mysql> SELECT COUNT(*) AS Approved_Claims
+    -> FROM Claim_Details
+    -> WHERE claim_status = 'Approved';
++-----------------+
+| Approved_Claims |
++-----------------+
+|               3 |
++-----------------+
+1 row in set (0.00 sec)
+
+mysql> -- Q4.Display total payment amount grouped by payment mode.
+mysql> SELECT payment_mode,
+    -> SUM(amount_paid) AS Total_Amount
+    -> FROM Payment
+    -> GROUP BY payment_mode;
++--------------+--------------+
+| payment_mode | Total_Amount |
++--------------+--------------+
+| UPI          |     80000.00 |
+| Card         |     25000.00 |
+| Cash         |     75000.00 |
+| Net Banking  |     40000.00 |
++--------------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> -- Hard level
+mysql> -- Q1.Display customer names along with their policy names.
+mysql> SELECT p.holder_name,
+    ->        i.policy_name
+    -> FROM Policy_Holder p
+    -> JOIN Insurance_Policy i
+    -> ON p.holder_id = i.holder_id;
++-------------+----------------+
+| holder_name | policy_name    |
++-------------+----------------+
+| Karna       | Health Secure  |
+| Arundathi   | MediCare Plus  |
+| Arjun       | Life Health    |
+| Yashoda     | Senior Care    |
+| Samba       | Health Protect |
++-------------+----------------+
+5 rows in set (0.00 sec)
+
+mysql> -- Q2.Display claim details with customer names.
+mysql> SELECT p.holder_name,
+    ->        c.claim_amount,
+    ->        c.claim_status
+    -> FROM Policy_Holder p
+    -> JOIN Insurance_Policy i
+    -> ON p.holder_id = i.holder_id
+    -> JOIN Claim_Details c
+    -> ^C
+mysql> SELECT p.holder_name,c.claim_amount,c.claim_status
+    -> FROM policy_Holder p
+    -> JOIN Insurance_Policy i
+    -> ON p.holder_id=i.holder_id
+    -> JOIN Claim_Details c
+    -> ON i.policy_id=c.policy_id;
++-------------+--------------+--------------+
+| holder_name | claim_amount | claim_status |
++-------------+--------------+--------------+
+| Karna       |     50000.00 | Approved     |
+| Arundathi   |     25000.00 | Pending      |
+| Arjun       |     75000.00 | Approved     |
+| Yashoda     |     40000.00 | Rejected     |
+| Samba       |     30000.00 | Approved     |
++-------------+--------------+--------------+
+5 rows in set (0.03 sec)
+
+mysql> -- Q3.Find policy holders whose premium amount is greater than the average premium.
+mysql> SELECT holder_name
+    -> FROM Policy_Holder
+    -> WHERE holder_id IN (
+    -> SELECT holder_id
+    -> FROM Insurance_policy
+    -> WHERE premium_amount>(
+    -> SELECT AVG(premium_amount)
+    -> FROM Insurance_policy)
+    -> );
++-------------+
+| holder_name |
++-------------+
+| Arjun       |
+| Yashoda     |
++-------------+
+2 rows in set (0.03 sec)
+
+mysql> -- Q4.Display payment details for approved claims only.
+mysql> SELECT p.payment_id,p.amount_paid,c.claim_status 
+    -> FROM Payment p
+    -> JOIN Claim_Details c
+    -> ON p.claim_id=c.claim_id
+    -> WHERE c.claim_status="Aproved";
+Empty set (0.00 sec)
+
+mysql> SELECT p.payment_id,p.amount_paid,c.claim_status 
+    -> FROM Payment p
+    -> JOIN Claim_Details c
+    -> ON p.claim_id=c.claim_id
+    -> WHERE c.claim_status="Approved";
++------------+-------------+--------------+
+| payment_id | amount_paid | claim_status |
++------------+-------------+--------------+
+|        401 |    50000.00 | Approved     |
+|        403 |    75000.00 | Approved     |
+|        405 |    30000.00 | Approved     |
++------------+-------------+--------------+
+3 rows in set (0.00 sec)
